@@ -1,0 +1,99 @@
+{
+  "variant": "V0_full",
+  "query_id": "Q2",
+  "run": 1,
+  "config": {
+    "name": "V0_full",
+    "use_retrieval": true,
+    "type_aware": true,
+    "use_json_context": true,
+    "use_gatekeeper": true,
+    "use_accuracy_table": true,
+    "use_hazard_mapping": true,
+    "use_mobile_policy": true,
+    "use_grounding_rules": true,
+    "use_staged_reasoning": true
+  },
+  "model": "gemini-3.6-flash",
+  "timestamp": "2026-10-31T21:56:38.395789",
+  "blocked": false,
+  "answer": "**Feasibility verdict:** Possible\n\n**Scenario summary:**\n- **Environment type:** Iron and steel factory (heavy industrial manufacturing plant).\n- **Environmental conditions:** Dense metal machinery, structural steel beams, and heavy clutter cause high RF multipath reflections and non-line-of-sight (NLOS) conditions. Heavy iron dust and particulates require dust-tight enclosures.\n- **Thermal zonation:**\n  - *Moderate heat tier (general plant floor, warm processing areas up to 85°C):* Requires industrial-rated electronics (-40°C to +85°C), Power over Ethernet (PoE) wired anchors to avoid battery failures under high heat, and sealed heat-resistant enclosures.\n  - *Extreme heat tier (furnace, casting, and ladle zones above 100°C–150°C+):* Standard electronics cannot operate directly inside radiant plumes. Hardware must use standoff mounting on elevated roof trusses outside heat plumes or rely on remote directional antennas directed into the hot zone.\n- **Ceiling height:** Typically 8 m to 12 m to accommodate overhead cranes. Anchors must be lower-mounted on wall columns or perimeter girders at 3.5 m to 4.0 m height to maintain geometric line-of-sight and prevent vertical dilution of precision.\n- **Facility size:** 800 m² (e.g., 40 m × 20 m hall).\n- **Tracked entities:** Workers (pedestrians) and assets (containers, machinery, tools).\n- **Budget:** Unlimited / not constrained.\n- **Accuracy requirement:** < 1.8 m across the entire facility.\n\n---\n\n**Key trade-offs:**\n- **Technology selection:** Narrowband radio technologies such as BLE RSSI and Wi-Fi RSSI suffer severe multipath degradation and signal shadowing in dense metallic factory environments. According to *Indoor Positioning using BLE Beacons and User Equipments in Factory Environment*, NLOS and multipath interference are significant in metallic factory settings. Similarly, *Design and Implementation of an Indoor Localization System Based on RSSI in IEEE 802.11ax* states that RSSI has high sensitivity to interference and obstacles, yielding errors of 1.44 m to 1.98 m in controlled 20 m² spaces, which degrades further in large metallic halls.\n- **Rejection of BLE/Wi-Fi options:** Although BLE 5.1 AoA can reach sub-meter accuracy in open environments (*Spotlight: A 3-D Indoor Localization System in Wireless Sensor Networks Based on Orientation and RSSI Measurements*), angle resolution degrades significantly in dense metallic environments where indirect reflections dominate. Consequently, lower-cost alternative radio architectures (BLE RSSI, Wi-Fi 6 RSSI, LoRaWAN) were considered and rejected because they cannot reliably guarantee the required < 1.8 m accuracy across an 800 m² heavy steel mill.\n- **Single optimal design choice:** Ultra-Wideband (UWB) combined with IMU dead reckoning is selected as the sole viable solution to consistently meet the sub-1.8 m requirement under high EMI and heavy metallic multipath.\n\n---\n\n**Option 1: Industrial UWB TWR Real-Time Location System with IMU Fusion**\n\n- **Technologies and anchor types:**\n  - Ultra-Wideband (UWB) Two-Way Ranging anchors cited from `UWB Two-Way Ranging (TWR) Anchor – 2025-2026`.\n  - UWB with IMU sensor fusion cited from `Indoor Localization System With NLOS Mitigation Based on Self-Training` and `UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment`.\n  - Technology performance overview referenced from `On Indoor Localization Using WiFi, BLE, UWB, and IMU Technologies`.\n\n- **Physical-layer behavior:**\n  - Operates on standard UWB frequency channels (e.g., Channel 2 at 3.99 GHz or Channel 5 at 6.48 GHz) per IEEE 802.15.4-2011 UWB specs (*Indoor Localization System With NLOS Mitigation Based on Self-Training*, *UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment*).\n  - Short nanosecond radio pulses provide high immunity against dense multipath and reflection interference from metallic clutter (*UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment*).\n  - Ranging is based on Time-of-Flight (ToF) and Two-Way Ranging (TWR) measurement sequences (*Indoor Localization System With NLOS Mitigation Based on Self-Training*).\n\n- **MAC-layer behavior:**\n  - Uses standard IEEE 802.15.4 MAC framing (*Indoor Localization System With NLOS Mitigation Based on Self-Training*).\n  - Two-Way Ranging eliminates the need for strict inter-anchor nanosecond clock synchronization (`UWB Two-Way Ranging (TWR) Anchor – 2025-2026`).\n  - Uses dynamic time-slotted or polling access intervals to prevent packet collisions among dense worker and asset tags (`UWB Two-Way Ranging (TWR) Anchor – 2025-2026`).\n\n- **Anchor placement:**\n  - Standard UWB TWR anchors recommend a density of 1 anchor per 30–50 m² (`UWB Two-Way Ranging (TWR) Anchor – 2025-2026`).\n  - To compensate for high metallic shadowing in an 800 m² steel mill, an anchor density of 1 anchor per ~30 m² is deployed `[Engineering extrapolation, not in KB]`.\n  - A total of 26 UWB TWR anchors are distributed across the 800 m² floor grid `[Engineering extrapolation, not in KB]`.\n  - Anchors are mounted at a height of 3.5 m to 4.0 m along structural columns and walls to avoid overhead cranes while maintaining favorable geometry `[Engineering extrapolation, not in KB]`. This aligns with anchor mounting heights of 3.73 m evaluated in *UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment* and 2 m to 4 m specified in `UWB Two-Way Ranging (TWR) Anchor – 2025-2026`.\n  - All anchors and tags are housed in IP67 / NEMA 4X industrial polycarbonate enclosures `[Engineering extrapolation, not in KB]`.\n  - *Thermal Zonation:* Anchors in general zones use PoE power supply (`UWB Two-Way Ranging (TWR) Anchor – 2025-2026`). In extreme heat zones (near furnaces), anchors are standoff-mounted on distant structural steel outside direct heat plumes using high-temperature low-loss RF extension cables `[Engineering extrapolation, not in KB]`.\n\n- **Data flow:**\n  1. Wearable tags (workers) and asset tags transmit UWB ranging pulses to fixed anchors (`UWB Two-Way Ranging (TWR) Anchor – 2025-2026`).\n  2. Anchors extract Time-of-Flight (ToF) and Channel Impulse Response (CIR) features (*Indoor Localization System With NLOS Mitigation Based on Self-Training*).\n  3. Anchors send ranging timestamps over hardwired PoE Ethernet to an on-premise industrial RTLS edge server `[Engineering extrapolation, not in KB]`.\n  4. The server executes recursive Bayesian filtering (Particle Filtering / EKF) combined with IMU dead reckoning to compute 2D/3D positions (*Indoor Localization System With NLOS Mitigation Based on Self-Training*, *UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment*).\n  5. Position coordinates are published over MQTT to factory management and safety systems (*Indoor Localization System With NLOS Mitigation Based on Self-Training*).\n\n- **Deployment complexity:**\n  - TWR anchors do not require inter-anchor clock synchronization cables (`UWB Two-Way Ranging (TWR) Anchor – 2025-2026`).\n  - Installation involves mounting anchors, running IP67 industrial PoE cables, and performing a baseline 3D survey of fixed anchor coordinates `[Engineering extrapolation, not in KB]`.\n\n- **Interference and noise management:**\n  - Dense metal machinery and structural steel create heavy non-line-of-sight (NLOS) conditions (*UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment*).\n  - Self-training machine learning and Markovian state filtering automatically detect and mitigate NLOS impulse delays (*Indoor Localization System With NLOS Mitigation Based on Self-Training*, *UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment*).\n\n- **Coverage continuity note:**\n  - For worker safety near hazardous furnace perimeters, software geofencing triggers safety alarms instantly when tags enter designated hot-metal zones `[Engineering extrapolation, not in KB]`.\n  - If a worker enters an unmonitored metal vault, wearable IMU sensors maintain short-term Pedestrian Dead Reckoning (PDR) (*Indoor Localization System With NLOS Mitigation Based on Self-Training*).\n\n- **Estimated cost:**\n  - *Cited hardware baseline:* UWB TWR anchors cost $55 – $130 per unit (`UWB Two-Way Ranging (TWR) Anchor – 2025-2026`).\n  - *Itemized Hardware CapEx:*\n    - 26 UWB TWR Anchors @ $55 – $130 = $1,430 – $3,380 (`UWB Two-Way Ranging (TWR) Anchor – 2025-2026`).\n    - 50 Wearable/Asset UWB+IMU Tags @ $40 – $90 per tag = $2,000 – $4,500 `[Engineering extrapolation, not in KB]`.\n    - Industrial PoE Switch, IP67 Cabling & NEMA Enclosures = $2,500 – $5,000 `[Engineering extrapolation, not in KB]`.\n    - On-Premise Industrial Edge Server = $3,000 – $6,000 `[Engineering extrapolation, not in KB]`.\n    - *Total Hardware CapEx:* $8,930 – $18,880 `[Engineering extrapolation, not in KB]`.\n  - *Deployment Services CapEx:*\n    - Professional Site Survey & RF Propagation Mapping: $3,000 – $6,000 `[Engineering extrapolation, not in KB]`.\n    - High-Ceiling Cabling & Anchor Installation Labor: $5,000 – $10,000 `[Engineering extrapolation, not in KB]`.\n    - System Integration, Calibration, & Commissioning: $4,000 – $8,000 `[Engineering extrapolation, not in KB]`.\n    - Contingency Allowance (15%): $3,000 – $6,000 `[Engineering extrapolation, not in KB]`.\n    - *Total One-Time CapEx:* $23,930 – $48,880 `[Engineering extrapolation, not in KB]`.\n  - *Recurring OpEx:*\n    - RTLS Platform Software Licensing & Support: $2,500 – $5,000 / year `[Engineering extrapolation, not in KB]`.\n    - Tag Battery Replacement & Spares: $1,000 – $2,000 / year `[Engineering extrapolation, not in KB]`.\n\n- **Maintenance and long-term use:**\n  - Powered via PoE, anchors require zero battery maintenance (`UWB Two-Way Ranging (TWR) Anchor – 2025-2026`).\n  - Tag batteries require replacement every 1 to 3 years depending on active update rates `[Engineering extrapolation, not in KB]`.\n  - Self-training adaptive algorithms update NLOS models online without requiring manual radio map re-surveys (*Indoor Localization System With NLOS Mitigation Based on Self-Training*).\n\n- **Expected accuracy for each zone:**\n  - General Factory Floor & Processing Area (800 m²): 0.5 m – 0.8 m accuracy (*Indoor Localization System With NLOS Mitigation Based on Self-Training*, *UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment*).\n  - Target < 1.8 m: **MET** consistently across the entire 800 m² facility.\n\n---\n\n**Final recommendation:**\nOption 1 (Industrial UWB TWR RTLS with IMU Fusion) is recommended. In a heavy iron and steel factory, severe metallic multipath and EMI prevent narrow-band radio systems (BLE, Wi-Fi) from reliably meeting the < 1.8 m accuracy target. UWB's pulse-based physical layer naturally suppresses multipath interference (*UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment*), providing 0.5 m accuracy (*Indoor Localization System With NLOS Mitigation Based on Self-Training*), which comfortably satisfies the < 1.8 m target.\n\n---\n\n**References:**\n\n*Retrieved Knowledge Base Documents:*\n- `Indoor Localization System With NLOS Mitigation Based on Self-Training`\n- `UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment`\n- `UWB Two-Way Ranging (TWR) Anchor – 2025-2026`\n- `On Indoor Localization Using WiFi, BLE, UWB, and IMU Technologies`\n- `Indoor Positioning using BLE Beacons and User Equipments in Factory Environment`\n- `Design and Implementation of an Indoor Localization System Based on RSSI in IEEE 802.11ax`\n- `Spotlight: A 3-D Indoor Localization System in Wireless Sensor Networks Based on Orientation and RSSI Measurements`\n\n*Engineering Extrapolations:*\n- Recommendation of 26 UWB TWR anchors for an 800 m² heavy metal industrial layout `[Engineering extrapolation, not in KB]`.\n- Mounting anchors at 3.5 m to 4.0 m height on perimeter columns to maintain geometry away from overhead crane tracks `[Engineering extrapolation, not in KB]`.\n- IP67 / NEMA 4X dust-tight sealed polycarbonate enclosures for heavy iron dust environments `[Engineering extrapolation, not in KB]`.\n- Standoff mounting with high-temperature RF extension cables near furnace radiant heat plumes `[Engineering extrapolation, not in KB]`.\n- Itemized pricing for worker/asset tags ($40–$90/unit), PoE networking equipment ($2,500–$5,000), industrial server ($3,000–$6,000), site survey ($3,000–$6,000), installation labor ($5,000–$10,000), commissioning ($4,000–$8,000), contingency ($3,000–$6,000), and annual software maintenance ($2,500–$5,000/yr) `[Engineering extrapolation, not in KB]`.\n- Software geofencing for hazardous furnace perimeters `[Engineering extrapolation, not in KB]`.\n\n---\n\n**Anchor layout sketch:**\n\n```text\n  +-----------------------------------------------------------------------+ (40 m)\n  | [A1]          [A2]          [A3]          [A4]          [A5]     [A6] |\n  |                                                                       |\n  | [A7]          [A8]          [A9]          [A10]         [A11]   [A12] |\n  |                        <--- 800 m² Hall --->                          |  (20 m)\n  | [A13]         [A14]         [A15]         [A16]         [A17]   [A18] |\n  |                                                                       |\n  | [A19]         [A20]         [A21]         [A22]         [A23]   [A24] |\n  | [A25] (Furnace Gate Standoff)             [A26] (Exit Gate Check)     |\n  +-----------------------------------------------------------------------+\n\nLegend:\n  [A1] - [A26] : PoE UWB TWR Anchors mounted on wall columns at 3.5m - 4.0m height.\n  Grid spacing  : ~5m x 6m spacing yielding ~1 anchor per 30 m² to combat metallic shadowing.\n```",
+  "gk_feasible": true,
+  "gk_reason": "All essential parameters are provided (accuracy <1.8m, environment 800m2 steel factory, and budget is not an issue). The deployment is feasible using industrial-grade UWB or BLE AoA with high-temperature and metal/EMI mitigation strategies.",
+  "gk_missing": [],
+  "gk_target": "<1.8m",
+  "gk_hazards": "Steel factory environment includes high EMI and dense metal structures causing severe RF multipath; extreme high temperatures/radiant heat near furnaces (extreme tier requiring standoff antennas, fixed RFID checkpoints, or vision-based tracking; moderate tier requiring industrial -40C to 85C components and PoE anchors); heavy dust/particulates requiring IP65+ enclosures; and potential high ceiling heights.",
+  "prompt_chars": 64159,
+  "retrieved": [
+    {
+      "title": "Adaptive Indoor Localization System for Large-Scale Area",
+      "type": "paper",
+      "similarity": 0.6887
+    },
+    {
+      "title": "Indoor Positioning using BLE Beacons and User Equipments in Factory Environment",
+      "type": "paper",
+      "similarity": 0.6536
+    },
+    {
+      "title": "UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment",
+      "type": "paper",
+      "similarity": 0.6454
+    },
+    {
+      "title": "On Indoor Localization Using WiFi, BLE, UWB, and IMU Technologies",
+      "type": "paper",
+      "similarity": 0.6396
+    },
+    {
+      "title": "Reducing Search Area in Indoor Localization Applications",
+      "type": "paper",
+      "similarity": 0.6351
+    },
+    {
+      "title": "An Efficient Wi-Fi–Vision Map Construction and Self-Maintenance Method for Indoor Localization",
+      "type": "paper",
+      "similarity": 0.6325
+    },
+    {
+      "title": "Indoor Localization System With NLOS Mitigation Based on Self-Training",
+      "type": "paper",
+      "similarity": 0.624
+    },
+    {
+      "title": "Design and Implementation of an Indoor Localization System Based on RSSI in IEEE 802.11ax",
+      "type": "paper",
+      "similarity": 0.6213
+    },
+    {
+      "title": "Spotlight: A 3-D Indoor Localization System in Wireless Sensor Networks Based on Orientation and RSSI Measurements",
+      "type": "paper",
+      "similarity": 0.6174
+    },
+    {
+      "title": "UWB Two-Way Ranging (TWR) Anchor – 2025-2026",
+      "type": "anchor_profile",
+      "similarity": 0.5817
+    },
+    {
+      "title": "Wi-Fi (802.11mc RTT / 802.11az / CSI) for Indoor Localization – typical values 2024–2026",
+      "type": "overview",
+      "similarity": 0.661
+    },
+    {
+      "title": "LoRaWAN for Indoor Localization – typical values 2024–2026",
+      "type": "overview",
+      "similarity": 0.6532
+    },
+    {
+      "title": "ZigBee / IEEE 802.15.4 (non-UWB) for Indoor Localization – typical values 2024–2026",
+      "type": "overview",
+      "similarity": 0.6477
+    },
+    {
+      "title": "LoRaWAN for Indoor Localization – typical values 2024–2026",
+      "type": "overview",
+      "similarity": 0.6437
+    }
+  ]
+}

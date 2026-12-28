@@ -1,0 +1,99 @@
+{
+  "variant": "V2a_no_accuracy_table",
+  "query_id": "T1",
+  "run": 1,
+  "config": {
+    "name": "V2a_no_accuracy_table",
+    "use_retrieval": true,
+    "type_aware": true,
+    "use_json_context": true,
+    "use_gatekeeper": true,
+    "use_accuracy_table": false,
+    "use_hazard_mapping": true,
+    "use_mobile_policy": true,
+    "use_grounding_rules": true,
+    "use_staged_reasoning": true
+  },
+  "model": "gemini-3.6-flash",
+  "timestamp": "2026-10-27T22:56:32.095927",
+  "blocked": false,
+  "answer": "**Feasibility verdict:** Possible\n\n═══════════════════════════════════════════════════════════════════\nSTEP 1 — SCENARIO ANALYSIS\n═══════════════════════════════════════════════════════════════════\n- **Environment type:** Healthcare facility / Hospital ward.\n- **Environmental conditions:** Regular chemical disinfectant washdowns require IP65+ rated ingress protection for fixed anchors and wearable nurse tags [Engineering extrapolation, not in KB]. Potential electromagnetic interference (EMI) from hospital equipment and human body shadowing from medical staff and patients [Engineering extrapolation, not in KB]. If lead-lined or RF-shielded rooms (e.g., radiology/MRI suites) exist, anchors must not be placed inside them; doorway chokepoint tracking must be used instead [Engineering extrapolation, not in KB].\n- **Ceiling height:** Standard hospital ceiling height of 2.5 m to 3.0 m [Engineering extrapolation, not in KB].\n- **Facility size & anchors needed:** 2,000 m² ward floor area. At a recommended density of 1 anchor every 25–40 m², approximately 50 to 60 AoA locators are required.\n- **Tracked objects:** 60 nurses equipped with dynamic wearable tags (wristbands or badges).\n- **Portable critical items:** No restricted or hazardous portable assets (such as surgical blades or controlled narcotics) are specified in the request; tracking focuses on nurse wearables across the ward.\n- **Budget constraint:** Fixed ceiling of 15,000 EUR.\n- **Required accuracy target:** 1–2 m accuracy across the ward floor plan.\n\n═══════════════════════════════════════════════════════════════════\nKEY TRADE-OFFS & ALTERNATIVES REJECTED\n═══════════════════════════════════════════════════════════════════\n- **Ultra-Wideband (UWB):** UWB achieves 90th percentile errors around 0.5 m as reported in *Indoor Localization System With NLOS Mitigation Based on Self-Training*. However, high hardware and infrastructure installation costs noted in *On Indoor Localization Using WiFi, BLE, UWB, and IMU Technologies* would cause a full 2,000 m² deployment for 60 users to exceed the 15,000 EUR budget limit [Engineering extrapolation, not in KB].\n- **Basic BLE RSSI Beacons (Option 2 Rejected):** Pure RSSI beacon networks are low cost (*A Low Cost Indoor Positioning System Using Bluetooth Low Energy*). However, basic BLE RSSI anchors contribute 2–5 m typical accuracy (*BLE RSSI Basic Anchor / Beacon – Low Cost – 2025-2026*) and exhibit high signal fluctuation in dense indoor environments (*A Low Cost Indoor Positioning System Using Bluetooth Low Energy*). Because standard BLE RSSI cannot reliably meet the strict 1–2 m accuracy requirement across a 2,000 m² multipath-heavy hospital ward, a lower-cost RSSI-only option was rejected [Engineering extrapolation, not in KB].\n\n═══════════════════════════════════════════════════════════════════\nOPTION 1: BLE 5.1 Angle of Arrival (AoA) Standard Locator Network\n═══════════════════════════════════════════════════════════════════\n\n- **Technologies and anchor types:** Bluetooth Low Energy 5.1 Direction Finding using standard AoA locators (*BLE AoA Standard Locator (BLE 5.1 Direction Finding) – 2025-2026*) paired with wearable BLE active tags (*Bluetooth Low Energy (BLE) for Indoor Localization – typical values 2024–2026*).\n- **Physical-layer behavior:** Operating in the 2.4 GHz ISM band (*Bluetooth Low Energy (BLE) for Indoor Localization – typical values 2024–2026*). Wearable tags broadcast Constant Tone Extension (CTE) packets. Fixed locators equipped with multi-antenna arrays capture the CTE signal and measure phase differences across antenna elements to derive the Angle of Arrival (AoA) vector (*Spotlight: A 3-D Indoor Localization System in Wireless Sensor Networks Based on Orientation and RSSI Measurements*).\n- **MAC-layer behavior:** Wearable badges advertise periodic BLE 5.1 CTE packets at a 1 Hz to 2 Hz update rate [Engineering extrapolation, not in KB]. Random advertising delays (jitter) and pseudo-random channel hopping across BLE channels 37, 38, and 39 are used to mitigate RF packet collisions between the 60 active tags [Engineering extrapolation, not in KB].\n- **Anchor placement:** Deploy 55 AoA locators across the 2,000 m² ward, achieving a density of 1 locator per ~36 m² (*BLE AoA Standard Locator (BLE 5.1 Direction Finding) – 2025-2026*). Anchors are ceiling-mounted at 2.5 m to 3.0 m height (*BLE AoA Standard Locator (BLE 5.1 Direction Finding) – 2025-2026*). All locators and tags use IP65-rated enclosures to endure routine chemical spray and washdown procedures [Engineering extrapolation, not in KB].\n- **Data flow:** Wearable BLE Tag -> (2.4 GHz CTE RF signal) -> Ceiling AoA Locator -> (Power over Ethernet / UDP) -> Central Positioning Server -> (Location Engine Calculation) -> Healthcare Application / Nurse Call Dashboard [Engineering extrapolation, not in KB].\n- **Deployment complexity:** Low-to-medium installation difficulty (*BLE AoA Standard Locator (BLE 5.1 Direction Finding) – 2025-2026*). Locators require ceiling mounting and Ethernet drops powered via PoE (*BLE AoA Standard Locator (BLE 5.1 Direction Finding) – 2025-2026*).\n- **Interference and noise management:** AoA angle calculations rely on phase differentials rather than raw signal strength, providing medium-to-high multipath resistance compared to pure RSSI (*Bluetooth Low Energy (BLE) for Indoor Localization – typical values 2024–2026*). Extended Kalman Filtering (EKF) on the central engine smooths sudden trajectory jumps caused by human body shadowing (*On Indoor Localization Using WiFi, BLE, UWB, and IMU Technologies*).\n- **Coverage continuity note:** No restricted or high-risk portable critical items were specified in this scenario; tracking applies to nurse wearable badges. If nurses enter lead-lined or RF-shielded radiology/MRI rooms, door-frame chokepoint locators record room entry/exit events, holding the nurse's last known status as \"Inside Room\" without attempting in-room triangulation [Engineering extrapolation, not in KB].\n\n- **Estimated cost (Budget Breakdown):**\n  - **Hardware (CapEx):**\n    - 55x BLE AoA Standard Locators @ ~45 EUR / unit: ~2,475 EUR (Unit cost derived from $35–$75 range in *BLE AoA Standard Locator (BLE 5.1 Direction Finding) – 2025-2026*).\n    - 60x Wearable IP65 BLE Badges @ ~8 EUR / unit: ~480 EUR (Unit cost derived from $3–$12 range in *Bluetooth Low Energy (BLE) for Indoor Localization – typical values 2024–2026*).\n    - IP65 protective locator enclosures & mounting kits: ~550 EUR [Engineering extrapolation, not in KB].\n    - Network Infrastructure (2x 24-port PoE Switches, Cat6 cabling, patch panels): ~1,800 EUR [Engineering extrapolation, not in KB].\n  - **Services & Deployment (CapEx):**\n    - RF Site Survey, locator orientation calibration, and validation: ~1,500 EUR [Engineering extrapolation, not in KB].\n    - Physical cabling installation and ceiling mounting labor: ~3,200 EUR [Engineering extrapolation, not in KB].\n    - Server platform integration and software commissioning: ~1,800 EUR [Engineering extrapolation, not in KB].\n  - **Contingency (CapEx):**\n    - Spare tags/locators and buffer (5%): ~500 EUR [Engineering extrapolation, not in KB].\n  - **Total One-Time CapEx:** **~12,305 EUR** (Fully within the 15,000 EUR limit).\n  - **Recurring Costs (OpEx):** Software maintenance and tag battery replacements: ~600 EUR / year [Engineering extrapolation, not in KB].\n\n- **Maintenance and long-term use:** Wearable coin-cell BLE tags offer 1 to 5 years of battery life at a 1 Hz update rate (*Bluetooth Low Energy (BLE) for Indoor Localization – typical values 2024–2026*). Fixed locators are PoE-powered and maintenance-free (*BLE AoA Standard Locator (BLE 5.1 Direction Finding) – 2025-2026*). The network scales up to 100–300 tags per locator zone without hardware upgrades (*BLE AoA Standard Locator (BLE 5.1 Direction Finding) – 2025-2026*).\n- **Expected accuracy:** 0.8 m to 2.0 m positioning accuracy across the ward (*BLE AoA Standard Locator (BLE 5.1 Direction Finding) – 2025-2026*), meeting the 1–2 m target.\n\n═══════════════════════════════════════════════════════════════════\nFINAL RECOMMENDATION\n═══════════════════════════════════════════════════════════════════\nPropose **Option 1 (BLE 5.1 AoA Standard Locator Network)**. It is the only architecture supported by the evidence that satisfies the 1–2 m accuracy target across a 2,000 m² hospital floor plan (*BLE AoA Standard Locator (BLE 5.1 Direction Finding) – 2025-2026*) while remaining strictly under the 15,000 EUR budget ceiling (total turnkey deployment estimated at ~12,305 EUR) [Engineering extrapolation, not in KB].\n\n═══════════════════════════════════════════════════════════════════\nREFERENCES\n═══════════════════════════════════════════════════════════════════\n\n**Retrieved Knowledge Base Documents:**\n- BLE AoA Standard Locator (BLE 5.1 Direction Finding) – 2025-2026\n- Bluetooth Low Energy (BLE) for Indoor Localization – typical values 2024–2026\n- BLE RSSI Basic Anchor / Beacon – Low Cost – 2025-2026\n- On Indoor Localization Using WiFi, BLE, UWB, and IMU Technologies\n- Indoor Localization System With NLOS Mitigation Based on Self-Training\n- Spotlight: A 3-D Indoor Localization System in Wireless Sensor Networks Based on Orientation and RSSI Measurements\n- A Low Cost Indoor Positioning System Using Bluetooth Low Energy\n\n**Engineering Extrapolations (Not in KB):**\n- Ingress protection requirements (IP65+) for hospital chemical washdowns.\n- RF-shielded room treatment via doorway chokepoints.\n- Standard hospital ceiling height assumptions (2.5 m to 3.0 m).\n- Exact hardware installation labor, PoE networking gear, cabling costs, site survey fees, and software integration pricing ranges in Euros.\n- Tag packet collision avoidance parameters (advertisement jitter and 1–2 Hz rates).\n\n═══════════════════════════════════════════════════════════════════\nANCHOR LAYOUT SKETCH\n═══════════════════════════════════════════════════════════════════\n\n```\nHospital Ward Layout (2,000 m² Total Area, e.g., 80 m x 25 m Floor Plan)\n================================================================================\n\n [Room 101]    [Room 102]    [Room 103]    [Nurse Station]   [Room 104]    [Room 105]\n+-----------+ +-----------+ +-----------+ +---------------+ +-----------+ +-----------+\n|   [A01]   | |   [A02]   | |   [A03]   | |     [A04]     | |   [A05]   | |   [A06]   |\n|           | |           | |           | |               | |           | |           |\n+-----++----+ +-----++----+ +-----++----+ +-------++------+ +-----++----+ +-----++----+\n      ||            ||            ||              ||              ||            ||     \n======||============||============||==============||==============||============||======\n                        MAIN CORRIDOR (80 m Length)\n  [A07]         [A08]         [A09]         [A10]           [A11]         [A12]    \n======||============||============||==============||==============||============||======\n      ||            ||            ||              ||              ||            ||     \n+-----++----+ +-----++----+ +-----++----+ +-------++------+ +-----++----+ +-----++----+\n|   [A13]   | |   [A14]   | |   [A15]   | |     [A16]     | |   [A17]   | |   [A18]   |\n|           | |           | |           | |               | |           | |           |\n[Room 106]    [Room 107]    [Room 108]    [Utility Room]    [Room 109]    [Room 110]\n\n================================================================================\nLegend:\n  [A01] - [A55] : Ceiling-mounted BLE 5.1 AoA Locators (IP65 Enclosures)\n  Spacing       : ~5–6 meters apart along corridors and inside patient rooms\n  Height        : Mounted at ceiling level (2.5 m - 3.0 m)\n  Coverage      : Grid formation ensuring every point is seen by 2+ locators\n```",
+  "gk_feasible": true,
+  "gk_reason": "All essential parameters are provided. A budget of 15,000 euros is realistic for 2,000 m2 and 60 nurse tags using BLE RSSI or BLE AoA technology.",
+  "gk_missing": [],
+  "gk_target": "1-2 m",
+  "gk_hazards": "Hospital environment requires IP65+ rated enclosures for regular disinfectant washdown, and consideration for potential high EMI or RF-shielded rooms (e.g., MRI/radiology suites) if present.",
+  "prompt_chars": 61746,
+  "retrieved": [
+    {
+      "title": "Design and Implementation of an RSSI-Based Bluetooth Low Energy Indoor Localization System",
+      "type": "paper",
+      "similarity": 0.6374
+    },
+    {
+      "title": "An Auto-Adjusting Algorithm to Enhance Indoor Localization Accuracy: A Real-Time Experimental Analysis",
+      "type": "paper",
+      "similarity": 0.6309
+    },
+    {
+      "title": "Adaptive Indoor Localization System for Large-Scale Area",
+      "type": "paper",
+      "similarity": 0.6252
+    },
+    {
+      "title": "A Low Cost Indoor Positioning System Using Bluetooth Low Energy",
+      "type": "paper",
+      "similarity": 0.6078
+    },
+    {
+      "title": "On Indoor Localization Using WiFi, BLE, UWB, and IMU Technologies",
+      "type": "paper",
+      "similarity": 0.6043
+    },
+    {
+      "title": "Spotlight: A 3-D Indoor Localization System in Wireless Sensor Networks Based on Orientation and RSSI Measurements",
+      "type": "paper",
+      "similarity": 0.5906
+    },
+    {
+      "title": "Indoor Localization System With NLOS Mitigation Based on Self-Training",
+      "type": "paper",
+      "similarity": 0.5879
+    },
+    {
+      "title": "Design and Implementation of an Indoor Localization System Based on RSSI in IEEE 802.11ax",
+      "type": "paper",
+      "similarity": 0.5856
+    },
+    {
+      "title": "Reducing Search Area in Indoor Localization Applications",
+      "type": "paper",
+      "similarity": 0.5832
+    },
+    {
+      "title": "BLE AoA High-Precision Locator (Blueiot / Quuppa style) – 2025-2026",
+      "type": "anchor_profile",
+      "similarity": 0.6252
+    },
+    {
+      "title": "BLE RSSI Basic Anchor / Beacon – Low Cost – 2025-2026",
+      "type": "anchor_profile",
+      "similarity": 0.6189
+    },
+    {
+      "title": "BLE AoA Standard Locator (BLE 5.1 Direction Finding) – 2025-2026",
+      "type": "anchor_profile",
+      "similarity": 0.6135
+    },
+    {
+      "title": "Wi-Fi (802.11mc RTT / 802.11az / CSI) for Indoor Localization – typical values 2024–2026",
+      "type": "overview",
+      "similarity": 0.6248
+    },
+    {
+      "title": "Bluetooth Low Energy (BLE) for Indoor Localization – typical values 2024–2026",
+      "type": "overview",
+      "similarity": 0.6183
+    }
+  ]
+}

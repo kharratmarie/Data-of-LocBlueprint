@@ -1,0 +1,9 @@
+variant,id,n_chunks,n_docs,n_paper,n_anchor_profile,n_overview,has_anchor_profile,has_overview
+V0_full,A1,14,13,9,3,2,True,True
+V0_full,A2,14,13,9,3,2,True,True
+V0_full,A3,14,14,9,3,2,True,True
+V0_full,A4,14,14,9,3,2,True,True
+V4_plain_topk,A1,14,13,10,2,2,True,True
+V4_plain_topk,A2,14,11,4,3,7,True,True
+V4_plain_topk,A3,14,13,6,4,4,True,True
+V4_plain_topk,A4,14,10,1,4,9,True,True

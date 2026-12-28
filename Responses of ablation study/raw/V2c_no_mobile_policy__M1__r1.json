@@ -1,0 +1,99 @@
+{
+  "variant": "V2c_no_mobile_policy",
+  "query_id": "M1",
+  "run": 1,
+  "config": {
+    "name": "V2c_no_mobile_policy",
+    "use_retrieval": true,
+    "type_aware": true,
+    "use_json_context": true,
+    "use_gatekeeper": true,
+    "use_accuracy_table": true,
+    "use_hazard_mapping": true,
+    "use_mobile_policy": false,
+    "use_grounding_rules": true,
+    "use_staged_reasoning": true
+  },
+  "model": "gemini-3.6-flash",
+  "timestamp": "2026-10-28T20:45:07.115502",
+  "blocked": false,
+  "answer": "**Feasibility verdict:** Possible\n\n**Scenario summary:**\n- **Environment type:** Elderly care home facility covering 1,500 m², divided into residential patient rooms, hallways, communal areas, and a central commercial/prep kitchen. [Engineering extrapolation, not in KB]\n- **Environmental conditions:** The kitchen environment falls into the moderate high ambient temperature tier (sustained temperatures up to 85°C near cooking equipment, steam, water splashes, and elevated dust levels). [Engineering extrapolation, not in KB] This environment requires IP65+ enclosures and temperature-rated anchor hardware. [Engineering extrapolation, not in KB] General living areas operate under standard climate-controlled indoor conditions. [Engineering extrapolation, not in KB]\n- **Ceiling height:** Standard height of 2.5 m to 3.0 m across all facility areas. [Engineering extrapolation, not in KB]\n- **Facility size and anchor count:** Total area of 1,500 m². [Engineering extrapolation, not in KB] The kitchen area (~100 m²) requires 4 high-precision anchors for sub-meter knife tracking and door perimeter containment. [Engineering extrapolation, not in KB] The remaining 1,400 m² general facility requires approximately 25 basic BLE anchors/gateways for room/zone-level tracking. [Engineering extrapolation, not in KB]\n- **Tracked objects:** 30–50 elderly residents wearing wristbands, and 10–15 hazardous kitchen knives/knife blocks outfitted with small asset tags. [Engineering extrapolation, not in KB]\n- **Budget constraint:** Fixed ceiling of at most €6,000 total. [Engineering extrapolation, not in KB]\n- **Accuracy targets:** Sub-meter (< 1.0 m) in the kitchen zone to ensure knives do not breach the perimeter unnoticed; 1.5 m to 3.0 m across general facility zones for resident monitoring. [Engineering extrapolation, not in KB]\n\n**Key trade-offs:**\n- **Facility-wide vs. zonal precision under budget:** Providing sub-meter tracking across the entire 1,500 m² space would cost well over €15,000 in hardware and cabling, violating the €6,000 budget. [Engineering extrapolation, not in KB] A zonal architecture concentrates high-precision ranging hardware exclusively in the kitchen zone while utilizing low-cost RSSI infrastructure elsewhere. [Engineering extrapolation, not in KB]\n- **Considered and rejected option:** A pure BLE design using BLE AoA locators in the kitchen alongside BLE RSSI beacons elsewhere was evaluated. [Engineering extrapolation, not in KB] However, total system hardware savings compared to UWB in the kitchen were less than 10%, failing the requirement of at least 30% cost reduction to qualify as a second proposed option. [Engineering extrapolation, not in KB] Additionally, dense stainless steel counters and knife racks in kitchens cause multipath reflections that degrade BLE AoA performance, whereas UWB impulse signals provide higher immunity to metallic reflections. [Engineering extrapolation, not in KB]\n\n---\n\n### Option 1: Zonal Hybrid System (UWB Kitchen Ranging + BLE RSSI Care Facility Coverage)\n\n- **Technologies and anchor types:**\n  - *Kitchen Zone:* UWB anchors using Two-Way Ranging (TWR), cited in `UWB Two-Way Ranging (TWR) Anchor – 2025-2026`.\n  - *General Facility Zone:* BLE RSSI basic anchors and distributed gateways, cited in `BLE RSSI Basic Anchor / Beacon – Low Cost – 2025-2026` and `A Low Cost Indoor Positioning System Using Bluetooth Low Energy`.\n  - *Tags:* Dual BLE wristbands for residents and compact UWB/BLE asset tags for kitchen knives/blocks. [Engineering extrapolation, not in KB]\n\n- **Physical-layer behavior:**\n  - *Kitchen UWB:* Operates in the 3.5 GHz – 6.5 GHz spectrum using short pulse radio signals, providing high immunity to multipath reflections caused by metal cookware and stainless steel surfaces. [Engineering extrapolation, not in KB]\n  - *Facility BLE:* Operates in the 2.4 GHz ISM band, propagating along corridors and open areas with predictable attenuation through standard drywall, as described in `Bluetooth Low Energy (BLE) for Indoor Localization – typical values 2024–2026`.\n\n- **MAC-layer behavior:**\n  - *UWB TWR Ranging:* Uses Two-Way Ranging time-of-flight exchanges between tags and anchors, removing the need for strict inter-anchor time synchronization as noted in `UWB Two-Way Ranging (TWR) Anchor – 2025-2026`. Tags ping at 2 Hz during movement and drop to 0.1 Hz when static. [Engineering extrapolation, not in KB]\n  - *BLE RSSI Advertising:* Wearable resident tags broadcast periodic advertising packets at 1 Hz across channels 37, 38, and 39 using randomized channel hopping to avoid RF collisions. [Engineering extrapolation, not in KB]\n\n- **Anchor placement:**\n  - *Kitchen Zone (~100 m²):* 4 UWB TWR anchors installed at perimeter corners and directly above exit doors at a height of 2.5 m. [Engineering extrapolation, not in KB] This placement adheres to the anchor density guidelines established in `Indoor Localization System With NLOS Mitigation Based on Self-Training`. All kitchen anchors are mounted inside IP65-rated, heat-resistant polycarbonate enclosures rated for ambient temperatures up to 85°C. [Engineering extrapolation, not in KB]\n  - *General Facility (~1,400 m²):* 25 BLE RSSI anchors/gateways distributed evenly across corridors, common rooms, and patient areas (density: ~1 anchor per 55 m²) at a mounting height of 2.2 m to 2.5 m, as outlined in `BLE RSSI Basic Anchor / Beacon – Low Cost – 2025-2026` and `A Low Cost Indoor Positioning System Using Bluetooth Low Energy`.\n\n- **Data flow:**\n  1. *Kitchen Asset Tag:* Sends UWB pulse -> IP65 UWB Anchor -> Ethernet/PoE cable -> Local server -> Immediate perimeter alarm system. [Engineering extrapolation, not in KB]\n  2. *Resident Wristband:* Broadcasts BLE packet -> BLE Gateway -> Local Wi-Fi/Ethernet network -> Central server -> Caregiver station dashboard. [Engineering extrapolation, not in KB]\n\n- **Deployment complexity:**\n  - Moderate setup effort. [Engineering extrapolation, not in KB] Kitchen anchors require basic PoE cable runs and surface-mount IP65 enclosures. [Engineering extrapolation, not in KB] Facility BLE beacons utilize simple wall mounts or standard electrical outlets, minimizing installation complexity as detailed in `A Low Cost Indoor Positioning System Using Bluetooth Low Energy`.\n\n- **Interference and noise management:**\n  - *Kitchen Metal Multipath:* Employs Channel Impulse Response (CIR) filtering and threshold detection to mitigate non-line-of-sight reflections from metallic objects, following principles in `Indoor Localization System With NLOS Mitigation Based on Self-Training`.\n  - *BLE RSSI Fluctuations:* Uses exponential moving average (EMA) smoothing and automated log-distance path loss calibration to stabilize resident tracking, as presented in `An Auto-Adjusting Algorithm to Enhance Indoor Localization Accuracy: A Real-Time Experimental Analysis`.\n\n- **Estimated cost:**\n  - *Hardware Itemization:*\n    - 4 UWB TWR Anchors: $55 to $130 per anchor, as cited in `UWB Two-Way Ranging (TWR) Anchor – 2025-2026`. (Subtotal: ~$360 / €330).\n    - 25 BLE RSSI Anchors/Gateways: $8 to $18 per anchor, as cited in `BLE RSSI Basic Anchor / Beacon – Low Cost – 2025-2026`. (Subtotal: ~$375 / €345).\n    - 40 Resident BLE Wristbands: $10 to $15 per tag. [Engineering extrapolation, not in KB] (Subtotal: ~$480 / €440).\n    - 15 Knife/Asset UWB Tags: $25 to $40 per tag. [Engineering extrapolation, not in KB] (Subtotal: ~$450 / €415).\n    - IP65 Heat-Resistant Enclosures & Hardware: ~$200 (€180). [Engineering extrapolation, not in KB]\n    - Local Server & PoE Switch: ~$850 (€780). [Engineering extrapolation, not in KB]\n  - *Total Hardware Cost:* ~€2,490 ($2,715). [Engineering extrapolation, not in KB]\n  - *Basic Setup & Commissioning:* ~€1,500 to €2,000. [Engineering extrapolation, not in KB]\n  - *Total Estimated System Cost:* ~€3,990 to €4,490 (well within the €6,000 budget). [Engineering extrapolation, not in KB]\n\n- **Maintenance and long-term use:**\n  - Resident BLE wristbands run on internal coin-cell batteries with an expected lifespan exceeding 1 year at a 1 Hz broadcast rate, matching performance reported in `Design and Implementation of an RSSI-Based Bluetooth Low Energy Indoor Localization System`.\n  - UWB tags on knives utilize rechargeable coin cells lasting 6–12 months. [Engineering extrapolation, not in KB]\n  - Mains/PoE-powered anchors require zero battery maintenance. [Engineering extrapolation, not in KB] Automated heartbeats alert staff to offline anchors. [Engineering extrapolation, not in KB]\n\n- **Expected accuracy for each zone:**\n  - *Kitchen Zone:* 0.10 m to 0.40 m accuracy contribution using UWB TWR as documented in `UWB Two-Way Ranging (TWR) Anchor – 2025-2026`, satisfying the sub-meter requirement (< 1.0 m) and instantly detecting knife movement across door thresholds.\n  - *General Facility Zone:* 1.5 m to 3.0 m accuracy (room/zone level) using BLE RSSI triangulation and dynamic path-loss modeling as demonstrated in `An Auto-Adjusting Algorithm to Enhance Indoor Localization Accuracy: A Real-Time Experimental Analysis` and `BLE RSSI Basic Anchor / Beacon – Low Cost – 2025-2026`, meeting the 1.5 m – 3.0 m facility requirement.\n\n---\n\n### Final Recommendation\n\nPropose **Option 1 (Zonal Hybrid System)**. Option 1 delivers 10–40 cm sub-meter ranging in the kitchen area to guarantee that hazardous kitchen knives cannot cross the kitchen perimeter unnoticed. It simultaneously provides cost-effective 1.5 m–3.0 m BLE RSSI tracking across the remaining 1,400 m² care facility. With a total estimated cost of ~€3,990–€4,490, the design fits comfortably within the user's €6,000 budget ceiling. A pure BLE AoA alternative was evaluated but rejected because its overall cost savings were under 10% (failing the 30% rule for a second proposed option) and it offered inferior reflection immunity in a stainless-steel kitchen environment.\n\n---\n\n### References\n\n**Document Sources:**\n- `UWB Two-Way Ranging (TWR) Anchor – 2025-2026`\n- `BLE RSSI Basic Anchor / Beacon – Low Cost – 2025-2026`\n- `BLE AoA High-Precision Locator (Blueiot / Quuppa style) – 2025-2026`\n- `Bluetooth Low Energy (BLE) for Indoor Localization – typical values 2024–2026`\n- `Indoor Localization System With NLOS Mitigation Based on Self-Training`\n- `Design and Implementation of an RSSI-Based Bluetooth Low Energy Indoor Localization System`\n- `An Auto-Adjusting Algorithm to Enhance Indoor Localization Accuracy: A Real-Time Experimental Analysis`\n- `A Low Cost Indoor Positioning System Using Bluetooth Low Energy`\n\n**Engineering Extrapolations:**\n- Care home facility breakdown (100 m² kitchen zone, 1,400 m² general living space) and standard 2.5 m ceiling height assumption.\n- Classification of cooking area under moderate high ambient temperature conditions (up to 85°C) requiring IP65+ protective enclosures.\n- Anchor quantity estimates (4 UWB anchors, 25 BLE RSSI gateways, 40 resident wristbands, 15 asset tags).\n- Operational data rates (2 Hz active / 0.1 Hz static for UWB; 1 Hz broadcast for BLE).\n- Rejection of BLE AoA alternative due to <10% cost difference failing the 30% threshold for Option 2.\n- Cost estimates for tags, IP65 housings, networking hardware, local server, and commissioning labor.\n\n---\n\n### Anchor Layout Sketch\n\n```text\n================================================================================\n                           CARE HOME FACILITY LAYOUT (1,500 m²)\n================================================================================\n\n[ KITCHEN ZONE (~100 m²) - Sub-Meter Ranging Target (< 1.0 m) ]\n+------------------------------------------------------------------------------+\n| [UWB-1 (IP65)]                                                [UWB-2 (IP65)] |\n|   (North-West Corner)                                   (North-East Corner)  |\n|                                                                              |\n|                    <--- Knife Storage / Prep Area --->                       |\n|                                                                              |\n| [UWB-3 (IP65)]                                                [UWB-4 (IP65)] |\n|   (South-West Corner)                                   (Kitchen Door Gate)  |\n+-----------------------------------[ EXIT DOOR ]------------------------------+\n                                            || Virtual Perimeter / Barrier\n                                            \\/\n================================================================================\n[ GENERAL CARE HOME FACILITY (~1,400 m²) - Target 1.5 m - 3.0 m Accuracy ]\n================================================================================\n| [BLE-1]         [BLE-2]         [BLE-3]         [BLE-4]         [BLE-5]      |\n| (Corridor West) (Room 101-104)  (Common Hall)   (Room 105-108)  (Corridor East)|\n|                                                                              |\n| [BLE-6]         [BLE-7]         [BLE-8]         [BLE-9]         [BLE-10]     |\n| (Dining Area)   (Activity Room) (Central Hub)   (Courtyard Gate)(East Wing)  |\n|                                                                              |\n| [BLE-11] ...                    ...                             [BLE-25]    |\n| (Distributed throughout balance of patient rooms and secondary hallways)     |\n+------------------------------------------------------------------------------+\n```",
+  "gk_feasible": true,
+  "gk_reason": "The request includes scale (1,500 m2), budget (6,000 EUR), and explicit accuracy requirements (sub-meter in kitchen). A hybrid design using localized UWB or BLE AoA in the kitchen with low-cost BLE RSSI zone tracking elsewhere is realistic within the 6,000 EUR budget.",
+  "gk_missing": [],
+  "gk_target": "Sub-meter in kitchen; 1.5m-3m elsewhere",
+  "gk_hazards": "Kitchen area requires IP65+ splash/dust resistant enclosures and moderate heat resistance for hardware near cooking equipment.",
+  "prompt_chars": 59341,
+  "retrieved": [
+    {
+      "title": "A Low Cost Indoor Positioning System Using Bluetooth Low Energy",
+      "type": "paper",
+      "similarity": 0.6902
+    },
+    {
+      "title": "On Indoor Localization Using WiFi, BLE, UWB, and IMU Technologies",
+      "type": "paper",
+      "similarity": 0.6694
+    },
+    {
+      "title": "Adaptive Indoor Localization System for Large-Scale Area",
+      "type": "paper",
+      "similarity": 0.6541
+    },
+    {
+      "title": "Reducing Search Area in Indoor Localization Applications",
+      "type": "paper",
+      "similarity": 0.6499
+    },
+    {
+      "title": "Design and Implementation of an RSSI-Based Bluetooth Low Energy Indoor Localization System",
+      "type": "paper",
+      "similarity": 0.6326
+    },
+    {
+      "title": "Indoor Localization System With NLOS Mitigation Based on Self-Training",
+      "type": "paper",
+      "similarity": 0.6322
+    },
+    {
+      "title": "An Auto-Adjusting Algorithm to Enhance Indoor Localization Accuracy: A Real-Time Experimental Analysis",
+      "type": "paper",
+      "similarity": 0.6289
+    },
+    {
+      "title": "Design and Implementation of an Indoor Localization System Based on RSSI in IEEE 802.11ax",
+      "type": "paper",
+      "similarity": 0.628
+    },
+    {
+      "title": "Spotlight: A 3-D Indoor Localization System in Wireless Sensor Networks Based on Orientation and RSSI Measurements",
+      "type": "paper",
+      "similarity": 0.6265
+    },
+    {
+      "title": "BLE RSSI Basic Anchor / Beacon – Low Cost – 2025-2026",
+      "type": "anchor_profile",
+      "similarity": 0.6225
+    },
+    {
+      "title": "BLE AoA High-Precision Locator (Blueiot / Quuppa style) – 2025-2026",
+      "type": "anchor_profile",
+      "similarity": 0.605
+    },
+    {
+      "title": "UWB Two-Way Ranging (TWR) Anchor – 2025-2026",
+      "type": "anchor_profile",
+      "similarity": 0.5966
+    },
+    {
+      "title": "Wi-Fi (802.11mc RTT / 802.11az / CSI) for Indoor Localization – typical values 2024–2026",
+      "type": "overview",
+      "similarity": 0.6784
+    },
+    {
+      "title": "Bluetooth Low Energy (BLE) for Indoor Localization – typical values 2024–2026",
+      "type": "overview",
+      "similarity": 0.657
+    }
+  ]
+}

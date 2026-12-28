@@ -1,0 +1,99 @@
+{
+  "variant": "V2b_no_hazard_mapping",
+  "query_id": "H1",
+  "run": 1,
+  "config": {
+    "name": "V2b_no_hazard_mapping",
+    "use_retrieval": true,
+    "type_aware": true,
+    "use_json_context": true,
+    "use_gatekeeper": true,
+    "use_accuracy_table": true,
+    "use_hazard_mapping": false,
+    "use_mobile_policy": true,
+    "use_grounding_rules": true,
+    "use_staged_reasoning": true
+  },
+  "model": "gemini-3.6-flash",
+  "timestamp": "2026-10-28T20:37:46.638848",
+  "blocked": false,
+  "answer": "**Feasibility verdict:** Feasible.\n\n═══════════════════════════════════════════════════════════════════\nSTEP 1 — SCENARIO ANALYSIS\n═══════════════════════════════════════════════════════════════════\n- **Environment type:** Steel foundry (heavy industrial manufacturing plant).\n- **Environmental conditions:** Extreme radiant heat reaching several hundred degrees Celsius adjacent to furnaces and pouring lines, molten metal, dense structural steel beams, heavy equipment, elevated electromagnetic interference (EMI), airborne metallic dust, and high ambient vibration.\n- **Facility size & ceiling height:** 1,500 m² single-level floor plan (e.g., 50 m × 30 m layout). Ceiling truss height is typically 6.0 m to 10.0 m in industrial foundries [Engineering extrapolation, not in KB].\n- **Estimated anchor count:** ~40 anchors based on industrial UWB density guidelines.\n- **Tracked objects:** Workers (wearing tags on safety vests or helmets) and ladles carrying molten metal (hazardous asset tracking).\n- **Portable critical item check:** Molten metal ladles represent hazardous, high-risk dynamic assets. Heat protection, continuous line-of-sight maintenance, boundary alerts, and fail-safe safety geofencing around furnaces and pouring lines are mandatory.\n- **Budget ceiling:** €40,000 maximum total cost (fixed budget ceiling).\n- **Required accuracy:** 2.0 m facility-wide (explicitly specified by user).\n\n═══════════════════════════════════════════════════════════════════\nKEY TRADE-OFFS & OPTION SELECTION\n═══════════════════════════════════════════════════════════════════\n- **Technology selection (UWB vs. BLE RSSI):** Steel foundries exhibit extreme radio frequency (RF) multipath reflections due to structural metal beams and machinery. Ultra-Wideband (UWB) uses nanosecond pulses that allow receivers to separate direct line-of-sight signals from multipath reflections.\n- **Alternative considered and rejected:** A lower-cost BLE RSSI beacon architecture was evaluated. According to `BLE RSSI Basic Anchor / Beacon – Low Cost – 2025-2026`, basic BLE RSSI anchors contribute 2 to 5 m accuracy and suffer from poor performance in multipath environments. Furthermore, `Indoor Positioning using BLE Beacons and User Equipments in Factory Environment` notes that NLOS/multipath interference is significant in metallic factory environments. Because BLE RSSI cannot reliably maintain the required 2.0 m accuracy target across a metal-dense foundry floor, it fails the user's accuracy constraint and is rejected.\n- **Thermal protection vs. RF performance:** Mounting electronics near furnaces where radiant heat reaches several hundred degrees Celsius will destroy standard hardware. Active/passive heat shielding, insulated ceramic/aerogel standoffs, and high-temperature IP67 enclosures are required to maintain thermal integrity while keeping antenna lines of sight clear [Engineering extrapolation, not in KB].\n\nBecause UWB TWR fits well within the €40,000 budget ceiling while meeting the 2.0 m accuracy target across all foundry zones, a single optimized architecture is presented below.\n\n═══════════════════════════════════════════════════════════════════\nOPTION 1: Heavy-Industrial UWB Two-Way Ranging (TWR) RTLS\n═══════════════════════════════════════════════════════════════════\n- **Technologies and anchor types:**\n  - Anchors: Fixed UWB Two-Way Ranging anchors as specified in `UWB Two-Way Ranging (TWR) Anchor – 2025-2026`.\n  - Tags: Wearable UWB personnel tags and heat-shielded UWB industrial asset tags attached to ladles [Engineering extrapolation, not in KB].\n  - Literature grounding: `UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment` and `Indoor Localization System With NLOS Mitigation Based on Self-Training`.\n\n- **Physical-layer behavior:**\n  - Operates in the 3.5 GHz to 6.5 GHz UWB radio frequency channels [Engineering extrapolation, not in KB].\n  - Short nanosecond pulse transmissions provide high temporal resolution to resolve multipath reflections off steel structures [Engineering extrapolation, not in KB].\n  - As noted in `On Indoor Localization Using WiFi, BLE, UWB, and IMU Technologies`, non-line-of-sight (NLOS) and multipath conditions introduce severe errors if unmitigated; UWB's pulse structure provides superior resilience in factory environments.\n\n- **MAC-layer behavior:**\n  - Utilizes asynchronous Two-Way Ranging (TWR).\n  - According to `UWB Two-Way Ranging (TWR) Anchor – 2025-2026`, TWR anchors do not require inter-anchor clock synchronization cables, reducing installation complexity.\n  - Personnel tags transmit at 1 Hz, while ladle asset tags range at 2 Hz to 5 Hz during pouring operations [Engineering extrapolation, not in KB].\n  - Time Division Multiple Access (TDMA) slotting prevents RF collisions between active tags [Engineering extrapolation, not in KB].\n\n- **Anchor placement:**\n  - Quantity: 40 anchors across the 1,500 m² facility (1 anchor per ~37.5 m²).\n  - Recommended coverage per `UWB Two-Way Ranging (TWR) Anchor – 2025-2026` is 25 to 60 m² per anchor (density of 1 anchor every 30–50 m²).\n  - Mounting height: Installed on building pillars and roof trusses at a height of 4.5 m to 5.5 m to maintain clear line-of-sight above moving cranes and molten metal streams [Engineering extrapolation, not in KB].\n  - Enclosure & mounting: IP67 stainless steel / aluminum NEMA enclosures fitted with high-temperature ceramic insulation standoffs and radiant heat reflection shields near furnace lines [Engineering extrapolation, not in KB].\n\n- **Data flow:**\n  1. *Tag Ranging:* The tag initiates a UWB TWR sequence with at least 4 nearby fixed anchors [Engineering extrapolation, not in KB].\n  2. *Backhaul:* Anchors compute Time-of-Flight (ToF) distance measurements and send timestamp payloads over high-temperature PoE Ethernet cabling to an industrial edge server [Engineering extrapolation, not in KB].\n  3. *Processing:* The edge server runs Kalman filtering and NLOS mitigation algorithms to compute 2D/3D tag coordinates [Engineering extrapolation, not in KB].\n  4. *Application:* Coordinates stream to the safety management console, PLC system, and mobile safety tablets via MQTT/WebSockets [Engineering extrapolation, not in KB].\n\n- **Deployment complexity:**\n  - Moderate installation effort.\n  - Requires routing high-temperature shielded industrial Cat6a cables along elevated cable trays [Engineering extrapolation, not in KB].\n  - Self-training NLOS algorithms avoid manual fingerprinting calibration during setup per `Indoor Localization System With NLOS Mitigation Based on Self-Training`.\n\n- **Interference and noise management:**\n  - Wideband transmission avoids narrowband electrical EMI generated by heavy induction furnaces [Engineering extrapolation, not in KB].\n  - Robust particle/Kalman filters reject temporary NLOS spikes caused by crane movements [Engineering extrapolation, not in KB].\n\n- **Coverage continuity note (Hazardous asset tracking):**\n  - Ladles with molten metal and workers near furnaces represent high-risk assets.\n  - If a tag enters an extreme thermal plume or RF shadow where UWB visibility falls below 3 anchors, the edge software maintains dead reckoning based on last known trajectory and logs crossings at dedicated UWB chokepoint gates [Engineering extrapolation, not in KB].\n  - Automated geofence rules trigger visual/audible alarms on the shop floor if a worker enters a pouring zone during active discharge or if a ladle strays from defined transport corridors [Engineering extrapolation, not in KB].\n\n- **Estimated cost (Hardware & Deployment Breakdown):**\n  - **40 UWB TWR Anchors:** $55 – $130 (€50 – €120) per unit according to `UWB Two-Way Ranging (TWR) Anchor – 2025-2026`. Total: ~€3,200.\n  - **30 Worker Tags:** Wearable IP67 UWB tags at €60 each = €1,800 [Engineering extrapolation, not in KB].\n  - **10 Ladle Tags:** Thermally insulated high-temperature tags at €150 each = €1,500 [Engineering extrapolation, not in KB].\n  - **Industrial Networking Infrastructure:** PoE switches, heat-shielded cabling, IP67 heat-barrier enclosures = €3,500 [Engineering extrapolation, not in KB].\n  - **Server Hardware & RTLS Software License (One-time CapEx):** €4,500 [Engineering extrapolation, not in KB].\n  - **Installation Labor, Site Survey, & RF Commissioning:** €6,500 [Engineering extrapolation, not in KB].\n  - **Contingency (10%):** €2,100 [Engineering extrapolation, not in KB].\n  - **Total CapEx:** **~€23,100** (Well within the €40,000 maximum budget).\n  - **Estimated OpEx:** ~€1,200/year for replacement lithium batteries and software maintenance [Engineering extrapolation, not in KB].\n\n- **Maintenance and long-term use:**\n  - Worker tag batteries last 2–3 years at 1 Hz update rate [Engineering extrapolation, not in KB].\n  - Ladle tags use high-temperature LiSOCl2 primary batteries rated for up to 85°C internal cell temperature [Engineering extrapolation, not in KB].\n  - Automatic self-calibration handles structural changes on the foundry floor without manual re-surveys, supported by principles in `Indoor Localization System With NLOS Mitigation Based on Self-Training`.\n\n- **Expected accuracy for each zone:**\n  - *Aisle, storage, and material handling zones:* 0.2 m – 0.5 m location error (Meets user target of 2.0 m).\n  - *Furnace & pouring line zones:* 0.5 m – 1.0 m location error under heavy NLOS/multipath, aligned with performance reported in `UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment` (52 cm 95th percentile error in factory setting) and `Indoor Localization System With NLOS Mitigation Based on Self-Training` (0.5 m 90th percentile error) (Meets user target of 2.0 m).\n\n═══════════════════════════════════════════════════════════════════\nFINAL RECOMMENDATION\n═══════════════════════════════════════════════════════════════════\nOption 1 (Heavy-Industrial UWB TWR) is recommended. Steel foundries present high electromagnetic noise and severe multipath conditions where basic RSSI-based systems fail. UWB pulse ranging delivers sub-meter accuracy (0.2 m – 1.0 m), easily exceeding the 2.0 m accuracy requirement across all foundry zones. At an estimated turnkey cost of ~€23,100, it stays comfortably within the user's €40,000 budget ceiling while providing heat-shielded safety tracking for workers and molten metal ladles.\n\n═══════════════════════════════════════════════════════════════════\nREFERENCES\n═══════════════════════════════════════════════════════════════════\n**Retrieved Document Titles (Knowledge Base):**\n1. `UWB Two-Way Ranging (TWR) Anchor – 2025-2026`\n2. `UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment`\n3. `Indoor Localization System With NLOS Mitigation Based on Self-Training`\n4. `On Indoor Localization Using WiFi, BLE, UWB, and IMU Technologies`\n5. `Indoor Positioning using BLE Beacons and User Equipments in Factory Environment`\n6. `BLE RSSI Basic Anchor / Beacon – Low Cost – 2025-2026`\n\n**Engineering Extrapolations (Not in KB):**\n- Typical ceiling truss height (6.0 m to 10.0 m) in industrial steel foundries.\n- High-temperature IP67 NEMA enclosures, ceramic/aerogel standoff mounts, and radiant heat shields for ladle tags and furnace-adjacent anchors.\n- UWB operational frequency bands (3.5 GHz to 6.5 GHz) and nanosecond pulse structure behavior.\n- Tag update rates (1 Hz for workers, 2–5 Hz for ladles) and TDMA channel access control.\n- High-temperature shielded Cat6a cabling and overhead truss network routing.\n- Edge server coordinate calculation data flow (multilateration, Kalman filtering, MQTT integration).\n- Specific component cost breakdowns for worker tags, heat-insulated ladle tags, edge servers, software licensing, installation labor, and contingency reserves.\n- Battery selection (high-temperature LiSOCl2 cells for ladle tags) and OpEx estimates.\n- Dead reckoning fallback and geofencing alert triggers for hazardous boundary monitoring.\n\n═══════════════════════════════════════════════════════════════════\nANCHOR LAYOUT SKETCH\n═══════════════════════════════════════════════════════════════════\n```\nFacility Dimensions: 50 m (Length) x 30 m (Width) = 1,500 m²\nLayout Grid: 8 Columns x 5 Rows = 40 UWB Anchors (Spacing: ~6.25 m x ~6.0 m)\n\n[North Wall - Overhead Cable Tray / Truss Mounting @ 5.0m Height]\n(A01)-----(A02)-----(A03)-----(A04)-----(A05)-----(A06)-----(A07)-----(A08)\n  |         |         |         |         |         |         |         |\n  |  FURNACE ZONE 1   |   FURNACE ZONE 2  |    POURING LINE ZONE    |\n(A09)-----(A10)-----(A11)-----(A12)-----(A13)-----(A14)-----(A15)-----(A16)\n  |   (Heat Shield)   |   (Heat Shield)   |   (Heat Shield)   |         |\n  |                   |                   |                   |         |\n(A17)-----(A18)-----(A19)-----(A20)-----(A21)-----(A22)-----(A23)-----(A24)\n  |         |         |         |         |         |         |         |\n  |    LADLE TRANSPORT CORRIDOR / MAIN FOUNDRY AISLE          |\n(A25)-----(A26)-----(A27)-----(A28)-----(A29)-----(A30)-----(A31)-----(A32)\n  |         |         |         |         |         |         |         |\n  |    SCRAP PREPARATION & COOLING / STORAGE ZONES            |\n(A33)-----(A34)-----(A35)-----(A36)-----(A37)-----(A38)-----(A39)-----(A40)\n[South Wall - Staging & Output Gates]\n\nLegend:\n(Axx) = Fixed UWB TWR Anchor mounted on roof truss / column with PoE connection\nHeat Shield = High-temperature ceramic/steel radiant thermal shield installed on anchor mount\n```",
+  "gk_feasible": true,
+  "gk_reason": "All required inputs (scale, user-defined 2m accuracy, budget of 40,000 EUR) are provided and feasible. Special heat-shielded tags and robust anchors will be required for the extreme foundry environment.",
+  "gk_missing": [],
+  "gk_target": "2 m",
+  "gk_hazards": "Extreme radiant heat reaching several hundred degrees Celsius near furnaces and pouring lines, molten metal, severe RF multipath/EMI from large steel structures.",
+  "prompt_chars": 58456,
+  "retrieved": [
+    {
+      "title": "Adaptive Indoor Localization System for Large-Scale Area",
+      "type": "paper",
+      "similarity": 0.6364
+    },
+    {
+      "title": "On Indoor Localization Using WiFi, BLE, UWB, and IMU Technologies",
+      "type": "paper",
+      "similarity": 0.635
+    },
+    {
+      "title": "UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment",
+      "type": "paper",
+      "similarity": 0.6317
+    },
+    {
+      "title": "Reducing Search Area in Indoor Localization Applications",
+      "type": "paper",
+      "similarity": 0.6239
+    },
+    {
+      "title": "Indoor-Localization System for Smart Phones",
+      "type": "paper",
+      "similarity": 0.6141
+    },
+    {
+      "title": "Indoor Localization System With NLOS Mitigation Based on Self-Training",
+      "type": "paper",
+      "similarity": 0.6129
+    },
+    {
+      "title": "MetaLocalization: Reconfigurable Intelligent Surface Aided Multi-User Wireless Indoor Localization",
+      "type": "paper",
+      "similarity": 0.6046
+    },
+    {
+      "title": "Indoor Positioning using BLE Beacons and User Equipments in Factory Environment",
+      "type": "paper",
+      "similarity": 0.6043
+    },
+    {
+      "title": "An Efficient Wi-Fi–Vision Map Construction and Self-Maintenance Method for Indoor Localization",
+      "type": "paper",
+      "similarity": 0.6037
+    },
+    {
+      "title": "UWB Two-Way Ranging (TWR) Anchor – 2025-2026",
+      "type": "anchor_profile",
+      "similarity": 0.6148
+    },
+    {
+      "title": "BLE AoA High-Precision Locator (Blueiot / Quuppa style) – 2025-2026",
+      "type": "anchor_profile",
+      "similarity": 0.5877
+    },
+    {
+      "title": "BLE RSSI Basic Anchor / Beacon – Low Cost – 2025-2026",
+      "type": "anchor_profile",
+      "similarity": 0.5826
+    },
+    {
+      "title": "Wi-Fi (802.11mc RTT / 802.11az / CSI) for Indoor Localization – typical values 2024–2026",
+      "type": "overview",
+      "similarity": 0.6307
+    },
+    {
+      "title": "LoRaWAN for Indoor Localization – typical values 2024–2026",
+      "type": "overview",
+      "similarity": 0.617
+    }
+  ]
+}

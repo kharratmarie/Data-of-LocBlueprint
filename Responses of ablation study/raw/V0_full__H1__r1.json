@@ -1,0 +1,99 @@
+{
+  "variant": "V0_full",
+  "query_id": "H1",
+  "run": 1,
+  "config": {
+    "name": "V0_full",
+    "use_retrieval": true,
+    "type_aware": true,
+    "use_json_context": true,
+    "use_gatekeeper": true,
+    "use_accuracy_table": true,
+    "use_hazard_mapping": true,
+    "use_mobile_policy": true,
+    "use_grounding_rules": true,
+    "use_staged_reasoning": true
+  },
+  "model": "gemini-3.6-flash",
+  "timestamp": "2026-10-28T20:36:36.961335",
+  "blocked": false,
+  "answer": "**Feasibility verdict:** Possible\n\n**Scenario summary:**\n- **Environment type:** Steel foundry / industrial manufacturing plant (1,500 m² total footprint, e.g., 50 m × 30 m layout).\n- **Environmental conditions:** Dense metal structures (structural beams, overhead cranes, molten metal containers), heavy airborne metal dust, high vibration, and irregular high ceiling height (typically 7–10 m to clear overhead crane operations).\n- **Temperature Tiers:**\n  - *Extreme High Ambient Temperature / Radiant Heat Tier:* Immediate vicinity of furnaces and pouring lines where radiant heat reaches several hundred degrees Celsius. Standard active electronic tags and RF anchors cannot be attached to or operated inside this immediate zone.\n  - *Moderate High Ambient Temperature Tier:* General foundry floor, traffic aisles, and scrap preparation areas (up to ~60–80°C elevated air temperature near high steel beams).\n- **Tracked entities:** Workers (30 personnel) and ladles of molten metal (4 active ladles carried by overhead cranes).\n- **Required accuracy:** ~2.0 m across all trackable zones.\n- **Budget constraint:** Up to €40,000 fixed ceiling.\n\n**Key trade-offs:**\n- **Extreme Heat vs. Active Asset Tagging:** Ladles filled with molten metal operate at temperatures where active battery-powered tags would rapidly decompose or explode. To overcome this, active UWB tracking is applied to the overhead crane trolleys in structurally cooler elevated zones, combined with optical cameras or passive ceramic high-temperature RFID checkpoints at pouring gates.\n- **Heavy EMI & Metallic Multipath vs. Signal Reliability:** Heavy steel structures create severe non-line-of-sight (NLOS) conditions and radio multipath reflections. Standard BLE RSSI and Wi-Fi RSSI were considered and rejected because signal attenuation and multipath in metallic factories degrade accuracy far beyond 2.0 m. LoRaWAN was also considered and rejected because its typical indoor accuracy ranges from 3 m to 15 m (LoRaWAN for Indoor Localization – typical values 2024–2026), failing the user's 2.0 m requirement.\n- **Enclosure Protection vs. Hardware Cost:** Dusty and hot foundry conditions require IP67 / NEMA 4X protective housings and heat shields for all fixed anchors, adding to hardware costs while remaining well within the €40,000 budget.\n\n---\n\n**Option 1: UWB TWR-based Industrial RTLS with Standoff Crane & Checkpoint Tracking**\n\n- **Technologies and anchor types:** Ultra-Wideband (UWB) infrastructure utilizing fixed anchors (UWB Two-Way Ranging (TWR) Anchor – 2025-2026). Passive ceramic high-temperature RFID readers and optical vision cameras are integrated at extreme-heat pouring gates [Engineering extrapolation, not in KB].\n- **Physical-layer behavior:** Transmits sub-nanosecond pulses over broad frequency bands (3.5–6.5 GHz) [Engineering extrapolation, not in KB]. UWB short pulse durations provide resistance to multipath interference in high-density metallic environments (On Indoor Localization Using WiFi, BLE, UWB, and IMU Technologies).\n- **MAC-layer behavior:** Employs Two-Way Ranging (TWR) protocol, eliminating the need for strict inter-anchor microsecond clock synchronization (UWB Two-Way Ranging (TWR) Anchor – 2025-2026). Tag update rates are set to 1 Hz for workers and 5 Hz for mobile crane trolleys to manage channel utilization [Engineering extrapolation, not in KB].\n- **Anchor placement:** 35 fixed UWB anchors deployed across the 1,500 m² hall (density of 1 anchor per ~43 m²), satisfying the recommended density of 1 anchor every 30–50 m² (UWB Two-Way Ranging (TWR) Anchor – 2025-2026). Anchors are mounted on perimeter walls and secondary steel structures at a controlled height of 4.5–5.5 m away from direct hot air plumes [Engineering extrapolation, not in KB]. All anchors are housed in heat-shielded IP67 enclosures [Engineering extrapolation, not in KB].\n- **Data flow:** Active Tag (wearable worker badge or crane trolley unit) -> UWB TWR Anchor -> Shielded CAT6 Ethernet Cable -> Industrial Managed PoE Switch -> Local On-Premise RTLS Edge Server -> Plant Safety & Crane Management Dashboard [Engineering extrapolation, not in KB].\n- **Deployment complexity:** Moderate installation effort requiring cabling for Power over Ethernet (PoE) to fixed anchor positions (UWB Two-Way Ranging (TWR) Anchor – 2025-2026). Algorithmic NLOS mitigation handles shadowing caused by moving overhead cranes and scrap piles (Indoor Localization System With NLOS Mitigation Based on Self-Training).\n- **Interference and noise management:** High immunity against industrial noise and high-voltage electrical interference from furnaces due to ultra-wideband signal spreading [Engineering extrapolation, not in KB]. Robust Bayesian state filtering mitigates NLOS propagation delays in metallic environments (UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment).\n- **Coverage continuity note:** Continuous coordinate tracking (sub-meter accuracy) is maintained across the entire 1,500 m² floor for workers and overhead crane trolleys. For molten metal ladles entering the furnace and pouring lines (extreme high-temperature tier), direct active tag attachment is avoided; positioning transitions to crane hook position tracking complemented by passive ceramic high-temperature RFID gate readers that log ladle arrival/departure events [Engineering extrapolation, not in KB].\n- **Estimated cost:**\n  - *Hardware CapEx:*\n    - 35 UWB TWR Anchors ($55–$130 unit range, estimated at $100 / ~€92 each): €3,220 (UWB Two-Way Ranging (TWR) Anchor – 2025-2026).\n    - 35 Heavy-duty IP67 heat-shield enclosures & mounting kits: ~€2,580 [Engineering extrapolation, not in KB].\n    - 30 Wearable IP67 UWB worker badges ($50 / ~€46 each): ~€1,380 [Engineering extrapolation, not in KB].\n    - 4 Industrial heavy-duty UWB crane trolley tags (€150 each): ~€600 [Engineering extrapolation, not in KB].\n    - 2 Passive ceramic high-temperature RFID readers & tags for pouring line entry: ~€3,200 [Engineering extrapolation, not in KB].\n    - Network switch (2× 24-Port Industrial Managed PoE Switches) & high-temp cabling: ~€2,950 [Engineering extrapolation, not in KB].\n    - On-premise industrial rack server: ~€2,300 [Engineering extrapolation, not in KB].\n  - *Software & Services CapEx:*\n    - On-premise RTLS server software license & calibration tool: ~€4,600 [Engineering extrapolation, not in KB].\n    - Turnkey service: RF site survey, high-structure mounting, cable pull, system calibration & commissioning: ~€11,000 [Engineering extrapolation, not in KB].\n  - *Total Estimated Cost:* **~€31,830 CapEx** (Leaves ~€8,170 contingency under the €40,000 budget).\n  - *OpEx (Recurring):* Hardware maintenance and tag battery charging/replacements (~€800/year) [Engineering extrapolation, not in KB].\n- **Maintenance and long-term use:** Fixed anchors run on PoE power and require no battery maintenance (UWB Two-Way Ranging (TWR) Anchor – 2025-2026). Worker tags utilize rechargeable lithium-polymer batteries lasting up to 3–4 weeks between charges at a 1 Hz ping rate [Engineering extrapolation, not in KB].\n- **Expected accuracy for each zone:**\n  - *General Foundry Floor & Storage Aisles:* 0.3 m – 0.8 m error (UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment) — **Meets 2.0 m target**.\n  - *Furnace & Pouring Lines (Extreme Heat Zone):* Standoff crane trolley tracking achieves ~0.5 m error; ladle identification at pouring stations achieves gate/zone-level accuracy [Engineering extrapolation, not in KB] — **Meets 2.0 m target requirements via hybrid tracking**.\n\n---\n\n**Final recommendation:**\n\nProceed with **Option 1 (UWB TWR Industrial System with Standoff Crane & Checkpoint Tracking)**. A secondary lower-cost alternative (such as BLE RSSI or LoRaWAN) was rejected because signal attenuation and severe multipath in a metallic steel foundry degrade RSSI accuracy well beyond the 2.0 m requirement (Indoor Positioning using BLE Beacons and User Equipments in Factory Environment). Option 1 comfortably meets the 2.0 m accuracy target across all zones while protecting equipment from the foundry's severe heat and dust, all within the €40,000 budget (€31,830 estimated total CapEx).\n\n---\n\n**References:**\n- *UWB Two-Way Ranging (TWR) Anchor – 2025-2026*\n- *UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment*\n- *On Indoor Localization Using WiFi, BLE, UWB, and IMU Technologies*\n- *Indoor Localization System With NLOS Mitigation Based on Self-Training*\n- *Indoor Positioning using BLE Beacons and User Equipments in Factory Environment*\n- *LoRaWAN for Indoor Localization – typical values 2024–2026*\n\n**Engineering Extrapolations:**\n- [Engineering extrapolation, not in KB] High-temperature passive ceramic RFID tags and optical cameras integrated for extreme-heat zones.\n- [Engineering extrapolation, not in KB] Operating frequency selection in standard 3.5–6.5 GHz UWB channels.\n- [Engineering extrapolation, not in KB] Tag update rates configured to 1 Hz for workers and 5 Hz for cranes.\n- [Engineering extrapolation, not in KB] Anchor deployment height of 4.5–5.5 m on perimeter steel trusses with IP67 heat shielding.\n- [Engineering extrapolation, not in KB] End-to-end data flow topology from UWB tag to industrial edge server.\n- [Engineering extrapolation, not in KB] Industrial immunity against arc furnace electrical noise.\n- [Engineering extrapolation, not in KB] Standoff crane hook coordinate mapping for molten metal ladles entering extreme heat zones.\n- [Engineering extrapolation, not in KB] Detailed pricing breakdowns for IP67 enclosures, worker badges, crane tags, RFID readers, PoE switches, server hardware, software licenses, and turn-key professional service fees.\n- [Engineering extrapolation, not in KB] Tag battery life expectations (3–4 weeks at 1 Hz update rate).\n\n---\n\n**Anchor layout sketch:**\n\n```\n Facility Layout: 50 m x 30 m (1,500 m²) | Grid of 35 UWB Anchors [A] spaced ~7 m apart\n\n        +-----------------------------------------------------------------+ (50 m)\n        |  [A1]     [A2]     [A3]     [A4]     [A5]     [A6]     [A7]   |\n        |                                                                 |\n        |  [A8]     [A9]    [A10]    [A11]    [A12]    [A13]    [A14]   |\n        |                 +-----------------------+                       |\n30 m    |  [A15]   [A16]  | EXTREME HEAT ZONE     |   [A17]    [A18]  |\n        |                 | Furnaces & Pouring    |                       |\n        |  [A19]   [A20]  | [Camera / RFID Check] |   [A21]    [A22]  |\n        |                 +-----------------------+                       |\n        |  [A23]   [A24]    [A25]    [A26]    [A27]    [A28]    [A29]   |\n        |                                                                 |\n        |  [A30]   [A31]    [A32]    [A33]    [A34]    [A35]            |\n        +-----------------------------------------------------------------+\n        * Anchors mounted at 5m height on structural steel columns/trusses.\n        * Standoff crane tags track overhead ladles directly above the Extreme Heat Zone.\n```",
+  "gk_feasible": true,
+  "gk_reason": "All essential parameters (2 m accuracy, 1,500 m2 steel foundry floor, 40,000 euro budget) are provided and feasible using UWB combined with specialized high-temperature mitigation strategies for extreme heat zones.",
+  "gk_missing": [],
+  "gk_target": "about 2 m",
+  "gk_hazards": "Furnace and pouring lines fall into the EXTREME high ambient temperature tier (radiant heat reaching several hundred C). Continuous RF tags/anchors cannot operate directly inside this immediate zone. Requires standoff/remote antennas, vision-based tracking for molten ladles, passive high-temp RFID checkpoints, or anchors mounted in structurally cooler elevated areas. Heavy metal structures and high EMI favor UWB. High dust levels require IP65/IP67 enclosures.",
+  "prompt_chars": 63978,
+  "retrieved": [
+    {
+      "title": "Adaptive Indoor Localization System for Large-Scale Area",
+      "type": "paper",
+      "similarity": 0.6364
+    },
+    {
+      "title": "On Indoor Localization Using WiFi, BLE, UWB, and IMU Technologies",
+      "type": "paper",
+      "similarity": 0.635
+    },
+    {
+      "title": "UWB Localization in a Smart Factory: Augmentation Methods and Experimental Assessment",
+      "type": "paper",
+      "similarity": 0.6317
+    },
+    {
+      "title": "Reducing Search Area in Indoor Localization Applications",
+      "type": "paper",
+      "similarity": 0.6239
+    },
+    {
+      "title": "Indoor-Localization System for Smart Phones",
+      "type": "paper",
+      "similarity": 0.6141
+    },
+    {
+      "title": "Indoor Localization System With NLOS Mitigation Based on Self-Training",
+      "type": "paper",
+      "similarity": 0.6129
+    },
+    {
+      "title": "MetaLocalization: Reconfigurable Intelligent Surface Aided Multi-User Wireless Indoor Localization",
+      "type": "paper",
+      "similarity": 0.6046
+    },
+    {
+      "title": "Indoor Positioning using BLE Beacons and User Equipments in Factory Environment",
+      "type": "paper",
+      "similarity": 0.6043
+    },
+    {
+      "title": "An Efficient Wi-Fi–Vision Map Construction and Self-Maintenance Method for Indoor Localization",
+      "type": "paper",
+      "similarity": 0.6037
+    },
+    {
+      "title": "UWB Two-Way Ranging (TWR) Anchor – 2025-2026",
+      "type": "anchor_profile",
+      "similarity": 0.6148
+    },
+    {
+      "title": "BLE AoA High-Precision Locator (Blueiot / Quuppa style) – 2025-2026",
+      "type": "anchor_profile",
+      "similarity": 0.5877
+    },
+    {
+      "title": "BLE RSSI Basic Anchor / Beacon – Low Cost – 2025-2026",
+      "type": "anchor_profile",
+      "similarity": 0.5826
+    },
+    {
+      "title": "Wi-Fi (802.11mc RTT / 802.11az / CSI) for Indoor Localization – typical values 2024–2026",
+      "type": "overview",
+      "similarity": 0.6307
+    },
+    {
+      "title": "LoRaWAN for Indoor Localization – typical values 2024–2026",
+      "type": "overview",
+      "similarity": 0.617
+    }
+  ]
+}

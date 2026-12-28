@@ -1,0 +1,5 @@
+component,variant,id,run,blocked,n_refs,n_valid_refs,n_invalid_refs,valid_ref_rate,n_extrap_tags,sentences_with_both,cited_sentences,cited_numbers,cited_numbers_supported,numeric_support_rate
+grounding_rules,V0_full,Q2,1,False,7,7,0,1.0,26,0,19,13,8,0.6153846153846154
+grounding_rules,V0_full,U1,1,False,7,7,0,1.0,20,1,12,10,5,0.5
+grounding_rules,V6_no_grounding_rules,Q2,1,False,5,0,5,0.0,0,0,0,0,0,
+grounding_rules,V6_no_grounding_rules,U1,1,False,3,0,3,0.0,0,0,0,0,0,

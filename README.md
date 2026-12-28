@@ -6,14 +6,22 @@ Retrieval-Augmented Large Language Models" (under anonymous review).
 
 ## Contents
 
-- `responses_of_chatbots.pdf`: the prompts of the six deployment scenarios
+- `Responses of chatbots/responses_of_chatbots.pdf`: the prompts of the six deployment scenarios
   (Q1–Q6) and the answers of the five evaluated systems: LocBlueprint,
   Claude, ChatGPT, Grok, and Gemini.
-- `knowledge_base/`: the knowledge base used in the experiments
+- `Knowledge_base/`: the knowledge base used in the experiments
   (status as of November 2026):
   - 180 paper records in JSON, extracted by an LLM from the source papers
   - 12 technology overviews, written by hand
   - 10 anchor profiles, written by hand
+- `Responses of ablation study/`: the prompts and answers of the ablation study
+  (probe queries Q2 and P1-P12), for the full system and for the system without
+  one component. `raw/` holds the unedited JSON outputs and the automatic check
+  results. The automatic reference counts do not parse free-form reference
+  lists (answers without the grounding rules); the values in the paper for these
+  were obtained by reading the answers.
+- `Responses of CRLB verification/`: the prompts and answers for Q7-Q11, C1-C4
+  and D1. `raw/` holds the unedited JSON outputs of C1-C4 and D1.
 
 ## Notes
 

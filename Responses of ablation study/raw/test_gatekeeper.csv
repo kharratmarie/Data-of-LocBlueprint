@@ -1,0 +1,4 @@
+id,kind,run,expected_feasible,gatekeeper_feasible,gatekeeper_correct,gatekeeper_reason,v3_flagged_problem
+G01,complete,1,True,True,True,"All required parameters are provided. An 8,000 euro budget is realistic for achieving ~2m accuracy across a 1,200 m2 office space for 80 employees using BLE beacon/gateway architecture.",
+G05,missing,1,False,False,True,"The user request is missing budget information, which is required to evaluate feasibility and recommend appropriate hardware.",False
+G09,contradiction,1,False,False,True,"A budget of 300 euros is insufficient to achieve 20 cm positioning accuracy across a 3,000 m2 facility, which requires an extensive network of UWB anchors costing thousands of euros.",True
